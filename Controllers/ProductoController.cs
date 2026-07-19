@@ -61,5 +61,56 @@ namespace _1_RecuperacionDatos.Controllers
             ViewBag.productName= ProductName;
             return View(await Task.Run(() => products.Skip(filas*page).Take(filas)));
         }
+
+        List<Category> listCategories()
+        {
+            List<Category> temporal = new List<Category>();
+            using (SqlConnection con = new SqlConnection(conexion))
+            {
+                using (SqlCommand command = new SqlCommand("sp_list_categories", con))
+                {
+                    command.CommandType = System.Data.CommandType.StoredProcedure;
+                    con.Open();
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        Category category = new Category()
+                        {
+                            CategoryId = reader.GetInt32(0),
+                            CategoryName = reader.GetString(1)
+                        };
+                        temporal.Add(category);
+
+                    }
+                }
+            }
+            return temporal;
+        }
+
+        List<Supplier> listSuppliers()
+        {
+            List<Supplier> temporal = new List<Supplier>();
+            using (SqlConnection con = new SqlConnection(conexion))
+            {
+                using (SqlCommand command = new SqlCommand("sp_list_suppliers", con))
+                {
+                    command.CommandType = System.Data.CommandType.StoredProcedure;
+                    con.Open();
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        Supplier supplier = new Supplier()
+                        {
+                            SupplierID = reader.GetInt32(0),
+                            CompanyName = reader.GetString(1)
+                        };
+                        temporal.Add(supplier);
+
+                    }
+                }
+            }
+            return temporal;
+        }
+
+
+
     }
 }

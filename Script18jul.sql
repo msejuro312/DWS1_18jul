@@ -45,3 +45,52 @@ begin
 end
 
 exec sp_list_products_by_name 'Chai'
+
+
+create or alter procedure sp_insert_product
+@ProductName nvarchar,
+@SupplierID int,
+@CategoryID int,
+@UnitPrice money,
+@UnitsInStock smallint
+as
+begin
+	insert into Products (ProductName, SupplierID, CategoryID, UnitPrice, UnitsInStock, Discontinued)
+	values (@ProductName, @SupplierID, @CategoryID, @UnitPrice, @UnitsInStock, 0)
+end
+go
+
+
+
+
+
+
+
+create or alter procedure sp_update_product
+@ProductID int,
+@ProductName nvarchar,
+@SupplierID int,
+@CategoryID int,
+@UnitPrice money,
+@UnitsInStock smallint
+as
+begin 
+	update Products
+	set
+	ProductName = @ProductName,
+	SupplierID = @SupplierID,
+	CategoryID = @CategoryID,
+	UnitPrice = @UnitPrice,
+	UnitsInStock = @UnitsInStock
+	where ProductID = @ProductID
+end
+go
+
+
+create or alter procedure sp_delete_product
+@ProductID int
+as
+begin
+	delete from Products where ProductID = @ProductID
+end
+GO
