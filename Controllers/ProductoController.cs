@@ -114,6 +114,7 @@ namespace _1_RecuperacionDatos.Controllers
 
         bool insertProduct(Product product)
         {
+            bool resp = false;
             using (SqlConnection con = new SqlConnection(conexion))
             {
                 SqlTransaction transaction = con.BeginTransaction();
@@ -121,6 +122,7 @@ namespace _1_RecuperacionDatos.Controllers
                 {
                     using (SqlCommand command = new SqlCommand("sp_insert_product", con))
                     {
+                        con.Open() ;
                         command.CommandType = System.Data.CommandType.StoredProcedure;
                         command.Parameters.AddWithValue("@ProductName", product.ProductName);
                         command.Parameters.AddWithValue("@SupplierID", product.SupplierID);
@@ -128,16 +130,21 @@ namespace _1_RecuperacionDatos.Controllers
                         command.Parameters.AddWithValue("@UnitPrice", product.UnitPrice);
                         command.Parameters.AddWithValue("@UnitsInStock", product.UnitsInStock);
                         int rows = command.ExecuteNonQuery();
-                        return rows > 0;
+                        transaction.Commit();
+                        resp = rows > 0;
+                        
                     }
                 }
                 catch (Exception ex)
                 {
                     transaction.Rollback();
+                    resp = false;
                 }
             }
+            return resp;
         }
 
+        [HttpGet]
         public async Task<IActionResult> Create()
         { 
             IEnumerable<Category> categories = listCategories();
@@ -147,6 +154,14 @@ namespace _1_RecuperacionDatos.Controllers
             return View(await Task.Run(() => new Product()));
         }
 
+        [HttpPost]
+
+        public async Task<IActionResult> Create(Product product) 
+        {
+            bool resp = insertProduct(product);
+            TempData["mensaje"] = resp ? "Producto Registrado correctamente!" : "Hubo un error al registrar producto!";
+            return RedirectToAction(await Task.Run(()=>"Index"));
+        }
 
 
     }

@@ -94,3 +94,24 @@ begin
 	delete from Products where ProductID = @ProductID
 end
 GO
+
+
+create or alter procedure sp_list_categories
+as
+begin
+	select
+	CategoryID,
+	CategoryName
+from Categories
+end
+go
+
+create or alter procedure sp_list_suppliers
+as
+begin
+	select
+	SupplierID,
+	CompanyName
+from Suppliers
+end
+go
