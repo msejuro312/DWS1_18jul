@@ -45,10 +45,21 @@ namespace _1_RecuperacionDatos.Controllers
             return temporal;
         }
         
-        public async Task<IActionResult> Index(string ProductName = "") 
+        public async Task<IActionResult> Index(string ProductName = "", int page = 1) 
         { 
             IEnumerable<Product> products = listProducts(ProductName);
-            return View(await Task.Run(() => products));
+
+            int filas = 10; //variable para mostrar cierta cantidad de elementos
+            int totalRegistros = products.Count(); //Ayudará para calcular la cantidad de páginas
+            int totalPaginas = totalRegistros % filas == 0 ?
+              (totalRegistros / filas) : 
+              (totalRegistros/filas+1);
+            //enviamos el mensaje de las variables a la vista
+            ViewBag.totalRegistros = totalRegistros;
+            ViewBag.totalPaginas = totalPaginas;
+            ViewBag.page = page;
+            ViewBag.productName= ProductName;
+            return View(await Task.Run(() => products.Skip(filas*page).Take(filas)));
         }
     }
 }
