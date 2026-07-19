@@ -1,5 +1,6 @@
 ﻿using _1_RecuperacionDatos.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
 
 namespace _1_RecuperacionDatos.Controllers
@@ -108,6 +109,42 @@ namespace _1_RecuperacionDatos.Controllers
                 }
             }
             return temporal;
+        }
+
+
+        bool insertProduct(Product product)
+        {
+            using (SqlConnection con = new SqlConnection(conexion))
+            {
+                SqlTransaction transaction = con.BeginTransaction();
+                try
+                {
+                    using (SqlCommand command = new SqlCommand("sp_insert_product", con))
+                    {
+                        command.CommandType = System.Data.CommandType.StoredProcedure;
+                        command.Parameters.AddWithValue("@ProductName", product.ProductName);
+                        command.Parameters.AddWithValue("@SupplierID", product.SupplierID);
+                        command.Parameters.AddWithValue("@CategoryID", product.CategoryID);
+                        command.Parameters.AddWithValue("@UnitPrice", product.UnitPrice);
+                        command.Parameters.AddWithValue("@UnitsInStock", product.UnitsInStock);
+                        int rows = command.ExecuteNonQuery();
+                        return rows > 0;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    transaction.Rollback();
+                }
+            }
+        }
+
+        public async Task<IActionResult> Create()
+        { 
+            IEnumerable<Category> categories = listCategories();
+            IEnumerable<Supplier> suppliers = listSuppliers();
+            ViewBag.Categories = new SelectList(categories,"CategoryID","CategoryName");
+            ViewBag.Suppliers = new SelectList(suppliers,"SupplierID","CompanyName");
+            return View(await Task.Run(() => new Product()));
         }
 
 
