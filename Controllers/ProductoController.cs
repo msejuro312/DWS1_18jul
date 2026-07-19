@@ -6,23 +6,23 @@ namespace _1_RecuperacionDatos.Controllers
 {
     public class ProductoController : Controller
     {
-        private readonly string conexion;
+        private readonly string? conexion;
 
         public ProductoController(IConfiguration configuration)
         {
             conexion = configuration.GetConnectionString("conexion");
         }
 
-        IEnumerable<Product> listProducts(string ProductName)
+        List<Product> listProducts(string ProductName)
         { 
-            IEnumerable<Product> temporal = new List<Product>();
+            List<Product> temporal = new List<Product>();
 
             using (SqlConnection con = new SqlConnection(conexion))
             {
-                con.Open();
-                SqlCommand command = new SqlCommand("sp_list_products_by_name");
+                SqlCommand command = new SqlCommand("sp_list_products_by_name",con);
                 command.CommandType = System.Data.CommandType.StoredProcedure;
                 command.Parameters.AddWithValue("@ProductName", ProductName);
+                con.Open();
                 using (SqlDataReader reader = command.ExecuteReader()) 
                 {
                     while (reader.Read()) 
@@ -37,7 +37,7 @@ namespace _1_RecuperacionDatos.Controllers
                             UnitsInStock = reader.GetInt16(5), //va Int16 porque es SmallInt
                         };
 
-                        temporal.Append(product); //es Append porque es IEnumerable
+                        temporal.Add(product); 
                     }
                 }
             }
@@ -49,10 +49,6 @@ namespace _1_RecuperacionDatos.Controllers
         { 
             IEnumerable<Product> products = listProducts(ProductName);
             return View(await Task.Run(() => products));
-        }
-        public IActionResult Index()
-        {
-            return View();
         }
     }
 }
